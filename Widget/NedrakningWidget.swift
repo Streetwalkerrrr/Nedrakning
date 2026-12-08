@@ -35,8 +35,18 @@ struct Nedrakningsleverantor: AppIntentTimelineProvider {
         guard let handelse = start.handelse, handelse.datum > start.date else {
             return Timeline(entries: [start], policy: .never)
         }
-        let klart = Nedrakningspost(date: handelse.datum, handelse: handelse)
-        return Timeline(entries: [start, klart], policy: .never)
+        var poster = [start]
+        var datum = start.date
+        // Dagar och timmar växlar via tidslinjen. Under sista dygnet uppdaterar iOS timern.
+        while handelse.datum.timeIntervalSince(datum) >= Nedrakningsformat.dygn && poster.count < 32 {
+            datum = Nedrakningsformat.nastaAndring(for: handelse, fran: datum)
+            poster.append(Nedrakningspost(date: datum, handelse: handelse))
+        }
+        guard handelse.datum.timeIntervalSince(datum) < Nedrakningsformat.dygn else {
+            return Timeline(entries: poster, policy: .atEnd)
+        }
+        poster.append(Nedrakningspost(date: handelse.datum, handelse: handelse))
+        return Timeline(entries: poster, policy: .never)
     }
 
     private func post(for configuration: Widgetinstallning, vid datum: Date) -> Nedrakningspost {
@@ -63,7 +73,7 @@ struct Nedrakningsvy: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.55)
                     if familj == .systemSmall || familj == .systemMedium {
-                        Text(handelse.datum.formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(Locale(identifier: "sv_SE"))))
+                        Text(handelse.datumtext)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
@@ -86,10 +96,11 @@ struct Nedrakningsvy: View {
     }
 
     private func tid(for handelse: Handelse) -> Text {
-        if handelse.datum <= entry.date {
-            return Text("Tiden är inne")
+        let kvar = handelse.datum.timeIntervalSince(entry.date)
+        if kvar > 0 && kvar < Nedrakningsformat.dygn {
+            return Text(timerInterval: entry.date...handelse.datum, countsDown: true)
         }
-        return Text(timerInterval: entry.date...handelse.datum, countsDown: true)
+        return Text(Nedrakningsformat.text(for: handelse, fran: entry.date))
     }
 }
 

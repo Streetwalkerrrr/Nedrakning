@@ -39,11 +39,11 @@ private struct Handelselista: View {
                             } label: {
                                 VStack(alignment: .leading, spacing: 5) {
                                     Text(handelse.namn).font(.headline)
-                                    Text(handelse.datum.formatted(date: .abbreviated, time: .shortened))
+                                    Text(handelse.datumtext)
                                         .font(.subheadline)
                                         .foregroundStyle(.secondary)
                                     TimelineView(.periodic(from: .now, by: 1)) { context in
-                                        Text(aterstar(till: handelse.datum, fran: context.date))
+                                        Text(Nedrakningsformat.text(for: handelse, fran: context.date))
                                             .font(.subheadline.monospacedDigit())
                                             .foregroundStyle(Color.accentColor)
                                     }
@@ -152,27 +152,20 @@ private struct Handelselista: View {
         }
     }
 
-    private func aterstar(till datum: Date, fran nu: Date) -> String {
-        guard datum > nu else { return "Tiden är inne" }
-        let sekunder = Int(datum.timeIntervalSince(nu).rounded(.up))
-        let dygn = sekunder / 86_400
-        let timmar = (sekunder / 3_600) % 24
-        let minuter = (sekunder / 60) % 60
-        let rest = sekunder % 60
-        return dygn > 0
-            ? "\(dygn) d \(timmar) tim \(minuter) min"
-            : "\(timmar) tim \(minuter) min \(rest) sek"
-    }
 }
 
 private struct RedigeraHandelse: View {
     @Environment(\.dismiss) private var stang
     @State var handelse: Handelse
+    @State private var heldag: Bool
     let spara: (Handelse) -> Bool
+    private let tidszon: TimeZone
     @State private var sparfel = false
 
     init(handelse: Handelse, spara: @escaping (Handelse) -> Bool) {
         _handelse = State(initialValue: handelse)
+        _heldag = State(initialValue: handelse.arHeldag)
+        tidszon = handelse.tidszon
         self.spara = spara
     }
 
@@ -180,7 +173,13 @@ private struct RedigeraHandelse: View {
         NavigationStack {
             Form {
                 TextField("Namn", text: $handelse.namn)
-                DatePicker("Datum och tid", selection: $handelse.datum, displayedComponents: [.date, .hourAndMinute])
+                Toggle("Heldag", isOn: $heldag)
+                DatePicker(
+                    heldag ? "Datum" : "Datum och tid",
+                    selection: $handelse.datum,
+                    displayedComponents: heldag ? [.date] : [.date, .hourAndMinute]
+                )
+                .environment(\.timeZone, tidszon)
             }
             .navigationTitle(handelse.namn.isEmpty ? "Ny händelse" : "Händelse")
             .navigationBarTitleDisplayMode(.inline)
@@ -192,7 +191,14 @@ private struct RedigeraHandelse: View {
                     Button("Spara") {
                         var andrad = handelse
                         andrad.namn = rensatNamn
-                        andrad.datum = Calendar.current.dateInterval(of: .minute, for: handelse.datum)?.start ?? handelse.datum
+                        var kalender = Calendar.current
+                        kalender.timeZone = tidszon
+                        andrad.heldagstidszon = heldag ? tidszon.identifier : nil
+                        if heldag {
+                            andrad.datum = kalender.startOfDay(for: handelse.datum)
+                        } else {
+                            andrad.datum = kalender.dateInterval(of: .minute, for: handelse.datum)?.start ?? handelse.datum
+                        }
                         if spara(andrad) { stang() } else { sparfel = true }
                     }
                     .disabled(rensatNamn.isEmpty)

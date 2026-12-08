@@ -24,7 +24,7 @@ Apple anger högst tio app-ID:n och tre registrerade enheter, med sju dagars gil
 
 ## Lägg till en widget
 
-1. Tryck på **+** i appen. Ange namn, datum och tid och tryck på **Spara**.
+1. Tryck på **+** i appen. Ange namn och datum. Slå på **Heldag** om nedräkningen ska gå till början av dagen i telefonens tidszon när du skapar händelsen. Lämna **Heldag** avstängt för att välja klockslag. Tryck på **Spara**.
 2. Håll ned på händelsen i listan och välj **Kopiera till widget**.
 3. **Hemskärm** – Håll ned på en tom yta. Öppna menyn för att lägga till widgetar, sök efter **Nedräkning** och välj liten eller mellanstor. Håll ned på den tillagda widgeten och tryck på **Redigera widget**.
 4. **Låsskärm** – Lås upp telefonen och håll ned på låsskärmen. Välj **Anpassa → Låsskärm**. Lägg till den rektangulära widgeten **Nedräkning** under klockan. Tryck på widgeten medan du fortfarande anpassar låsskärmen för att öppna dess inställningar.
@@ -39,5 +39,6 @@ Varje widget sparar sin egen kopia av namnet och tidpunkten i widgetinställning
 - Lägg samma händelse på hem- och låsskärmen. Lägg den andra i en separat widget och kontrollera att de visar rätt namn och olika tider.
 - Ändra en händelse, uppdatera koden och kontrollera att widgeten visar den nya tiden. Använd en tid några minuter framåt för att kontrollera att nedräkningen når noll.
 - Prova även en felaktig kod. Widgeten ska då be om en giltig kod.
+- Skapa en heldagshändelse och en händelse med klockslag mer än ett dygn framåt. Kontrollera att heldag visas med hela dagar och att händelsen med klockslag även visar timmar. Under sista dygnet visar båda timmar, minuter och sekunder.
 
 Projektfilerna kontrollerades statiskt i Windows. Bygge, iOS-gränssnitt och signering behöver verifieras i Xcode och på iPhone.
