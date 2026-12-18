@@ -1,6 +1,6 @@
 # Nedräkning
 
-En svensk iPhone-app för iOS 17 eller senare. Skapa, ändra och radera namngivna händelser med datum och tid. Appen sparar händelserna lokalt. Varje widgetinstans kan visa en egen nedräkning. Appen har inga köp, konton eller externa tjänster vid användning.
+En svensk iPhone-app för iOS 16 eller senare. Skapa, ändra och radera namngivna händelser med datum och tid. Appen sparar händelserna lokalt. Varje widgetinstans kan visa en egen nedräkning. Appen har inga köp, konton eller externa tjänster vid användning.
 
 ## Gratis installation på egen iPhone
 

@@ -1,36 +1,31 @@
-import AppIntents
+import Intents
 import SwiftUI
 import WidgetKit
-
-struct Widgetinstallning: WidgetConfigurationIntent {
-    static let title: LocalizedStringResource = "Nedräkning"
-    static let description = IntentDescription("Klistra in en händelsekod från appen Nedräkning.")
-
-    @Parameter(title: "Händelsekod")
-    var handelsekod: String?
-
-    static var parameterSummary: some ParameterSummary {
-        Summary("Händelsekod: \(\.$handelsekod)")
-    }
-}
 
 struct Nedrakningspost: TimelineEntry {
     let date: Date
     let handelse: Handelse?
 }
 
-struct Nedrakningsleverantor: AppIntentTimelineProvider {
+struct Nedrakningsleverantor: IntentTimelineProvider {
     func placeholder(in context: Context) -> Nedrakningspost {
         let nu = Date.now
         return Nedrakningspost(date: nu, handelse: Handelse(namn: "Semester", datum: nu.addingTimeInterval(14_400)))
     }
 
-    func snapshot(for configuration: Widgetinstallning, in context: Context) async -> Nedrakningspost {
-        if context.isPreview && configuration.handelsekod == nil { return placeholder(in: context) }
-        return post(for: configuration, vid: .now)
+    func getSnapshot(for configuration: NedrakningsvalIntent, in context: Context, completion: @escaping (Nedrakningspost) -> Void) {
+        if context.isPreview && configuration.handelsekod == nil {
+            completion(placeholder(in: context))
+        } else {
+            completion(post(for: configuration, vid: .now))
+        }
     }
 
-    func timeline(for configuration: Widgetinstallning, in context: Context) async -> Timeline<Nedrakningspost> {
+    func getTimeline(for configuration: NedrakningsvalIntent, in context: Context, completion: @escaping (Timeline<Nedrakningspost>) -> Void) {
+        completion(tidslinje(for: configuration))
+    }
+
+    private func tidslinje(for configuration: NedrakningsvalIntent) -> Timeline<Nedrakningspost> {
         let start = post(for: configuration, vid: .now)
         guard let handelse = start.handelse, handelse.datum > start.date else {
             return Timeline(entries: [start], policy: .never)
@@ -49,7 +44,7 @@ struct Nedrakningsleverantor: AppIntentTimelineProvider {
         return Timeline(entries: poster, policy: .never)
     }
 
-    private func post(for configuration: Widgetinstallning, vid datum: Date) -> Nedrakningspost {
+    private func post(for configuration: NedrakningsvalIntent, vid datum: Date) -> Nedrakningspost {
         let handelse = configuration.handelsekod.flatMap { Handelse(widgetkod: $0) }
         return Nedrakningspost(date: datum, handelse: handelse)
     }
@@ -60,6 +55,19 @@ struct Nedrakningsvy: View {
     let entry: Nedrakningspost
 
     var body: some View {
+        if #available(iOS 17.0, *) {
+            innehall.containerBackground(for: .widget) { Color.indigo.opacity(0.12) }
+        } else if familj == .accessoryRectangular {
+            innehall
+        } else {
+            innehall
+                .padding()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color.indigo.opacity(0.12))
+        }
+    }
+
+    private var innehall: some View {
         Group {
             if let handelse = entry.handelse {
                 VStack(alignment: .leading, spacing: familj == .accessoryRectangular ? 3 : 8) {
@@ -90,9 +98,6 @@ struct Nedrakningsvy: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .containerBackground(for: .widget) {
-            Color.indigo.opacity(0.12)
-        }
     }
 
     private func tid(for handelse: Handelse) -> Text {
@@ -107,7 +112,7 @@ struct Nedrakningsvy: View {
 @main
 struct NedrakningWidget: Widget {
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: "NedrakningWidget", intent: Widgetinstallning.self, provider: Nedrakningsleverantor()) {
+        IntentConfiguration(kind: "NedrakningWidget", intent: NedrakningsvalIntent.self, provider: Nedrakningsleverantor()) {
             Nedrakningsvy(entry: $0)
         }
         .configurationDisplayName("Nedräkning")

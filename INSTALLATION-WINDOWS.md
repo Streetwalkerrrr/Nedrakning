@@ -4,7 +4,7 @@ Xcode körs på en Mac hos GitHub och bygger appen med widgettillägget. Du sign
 
 ## Bygg en IPA-fil
 
-1. Packa upp **Nedrakning.zip**. Öppna PowerShell i den uppackade mappen **Nedrakning**. Du ska se **Nedrakning.xcodeproj** och undermappen **.github** i den mappen.
+1. Packa upp **Nedrakning-iOS16.zip**. Öppna PowerShell i den uppackade mappen **Nedrakning-iOS16**. Du ska se **Nedrakning.xcodeproj** och undermappen **.github** i den mappen.
 2. Skapa ett tomt GitHub-repo med ditt konto. GitHubs standardbyggare är kostnadsfria i offentliga repon, där både källkoden och byggresultatet blir synliga för andra. I ett privat repo använder körningen ditt kontos inkluderade Actions-kvot. Kontrollera återstående kvot om du väljer privat. [GitHub Actions och kostnader](https://docs.github.com/en/actions/concepts/billing-and-usage)
 3. Ladda upp projektet till roten i repot, inklusive **.github/workflows/bygg-ipa.yml**. Ett sätt är att köra följande i PowerShell med Git för Windows. Ersätt webbadressen med adressen till ditt tomma repo.
 
@@ -16,8 +16,8 @@ git remote add origin https://github.com/DITT-KONTO/DITT-REPO.git
 git push -u origin main
 ```
 
-4. Öppna **Actions → Bygg Nedräkning för iPhone → Run workflow → Run workflow**. När körningen är grön öppnar du den och laddar ner **Nedrakning-iPhone** under **Artifacts**.
-5. Packa upp den nedladdade filen för att få **Nedrakning.ipa**. Den filen är osignerad och färdig att välja i installationsverktyget. Bygget kontrollerar att widgettillägget ligger i paketet.
+4. Öppna **Actions → Bygg Nedräkning för iPhone → Run workflow → Run workflow**. När körningen är grön öppnar du den och laddar ner **Nedrakning-iOS16** under **Artifacts**.
+5. Packa upp den nedladdade filen för att få **Nedrakning-iOS16.ipa**. Den filen är osignerad och färdig att välja i installationsverktyget. Bygget kontrollerar att widgettillägget ligger i paketet.
 
 Du behöver bara bygga om paketet när källkoden ändras. Spara IPA-filen lokalt.
 
@@ -25,7 +25,7 @@ Du behöver bara bygga om paketet när källkoden ändras. Spara IPA-filen lokal
 
 1. Hämta [Sideloadly för Windows hos utgivaren](https://sideloadly.io/) och följ deras instruktioner för Apple-drivrutiner om telefonen inte känns igen.
 2. Anslut iPhone via USB, lås upp den och bekräfta att du litar på datorn.
-3. Öppna Sideloadly, välj telefonen och dra in **Nedrakning.ipa**. Använd ditt Apple-konto lokalt i Sideloadly. Lägg aldrig dina Apple-uppgifter i GitHub-repot eller i arbetsflödet.
+3. Öppna Sideloadly, välj telefonen och dra in **Nedrakning-iOS16.ipa**. Använd ditt Apple-konto lokalt i Sideloadly. Lägg aldrig dina Apple-uppgifter i GitHub-repot eller i arbetsflödet.
 4. Behåll appens tillägg. Om alternativet **Remove app extensions** eller **Remove App PlugIns** visas ska det vara avmarkerat, eftersom widgeten ligger i tillägget. Behåll samma Apple-konto och appidentifierare vid förnyelse.
 5. Klicka på **Start**. Följ vid behov iPhones anvisningar för att aktivera **Utvecklarläge** under **Inställningar → Integritet och säkerhet** och godkänna utvecklaren i **VPN och enhetshantering**. [Apples guide till utvecklarläge](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)
 6. Öppna **Nedräkning** på iPhone och följ avsnittet om widgetar i **INSTALLATION.md**.

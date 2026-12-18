@@ -27,10 +27,15 @@ private struct Handelselista: View {
         NavigationStack {
             Group {
                 if handelser.isEmpty {
-                    ContentUnavailableView(
-                        "Inga händelser", systemImage: "calendar.badge.clock",
-                        description: Text("Tryck på plus för att lägga till en nedräkning.")
-                    )
+                    VStack(spacing: 8) {
+                        Label("Inga händelser", systemImage: "calendar.badge.clock")
+                            .font(.headline)
+                        Text("Tryck på plus för att lägga till en nedräkning.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .multilineTextAlignment(.center)
+                    .padding()
                 } else {
                     List {
                         ForEach(handelser) { handelse in
@@ -62,8 +67,10 @@ private struct Handelselista: View {
                                 .tint(.indigo)
                             }
                             .contextMenu {
-                                Button("Kopiera till widget", systemImage: "doc.on.doc") {
+                                Button {
                                     kopiera(handelse)
+                                } label: {
+                                    Label("Kopiera till widget", systemImage: "doc.on.doc")
                                 }
                             }
                         }
@@ -83,9 +90,11 @@ private struct Handelselista: View {
             .navigationTitle("Nedräkning")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Ny händelse", systemImage: "plus") {
+                    Button {
                         let omEnTimme = Date.now.addingTimeInterval(3600)
                         redigering = Handelse(namn: "", datum: omEnTimme)
+                    } label: {
+                        Label("Ny händelse", systemImage: "plus")
                     }
                     .disabled(!kanSpara)
                 }
